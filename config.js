@@ -1,0 +1,14 @@
+/*
+  PYTHA FTW STORE SETTINGS
+  Replace the placeholder values before publishing.
+  WhatsApp number: country code + number, digits only. India example format: 91XXXXXXXXXX.
+  UPI ID: leave blank until you have verified your own merchant/personal UPI details.
+*/
+window.STORE_CONFIG = {
+  storeName: "PYTHA FTW",
+  whatsappNumber: "91XXXXXXXXXX",
+  upiId: "",
+  upiPayeeName: "PYTHA FTW",
+  currency: "INR",
+  currencySymbol: "₹"
+};
