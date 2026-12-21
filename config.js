@@ -6,7 +6,7 @@
 */
 window.STORE_CONFIG = {
   storeName: "PYTHA FTW",
-  whatsappNumber: "91XXXXXXXXXX",
+  whatsappNumber: "+91 9288485806",
   upiId: "",
   upiPayeeName: "PYTHA FTW",
   currency: "INR",
