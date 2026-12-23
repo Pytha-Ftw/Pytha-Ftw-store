@@ -64,7 +64,6 @@ if ($("search")) $("search").addEventListener("input", render);
 if ($("cartOpen")) $("cartOpen").onclick = openCart;
 if ($("overlay")) $("overlay").onclick = closeAll;
 
-// --- SAFE ACCOUNT, PROFILE & ORDER HISTORY LOGIC ---
 const authFormNodes = [];
 
 function initAccountDashboard() {
@@ -219,3 +218,4 @@ if ($("authSwitch")) {
     signup = !signup;
     if ($("authTitle")) $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
     if ($("nameField")) $("nameField").classList.toggle("hidden", !signup);
+    if ($("authSubmit")) $("authSubmit").textContent = signup ? "Create account" : "Log in";
