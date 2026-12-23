@@ -1,90 +1,13 @@
-(() => {
-  const cfg = window.STORE_CONFIG || {};
-  const products = window.STORE_PRODUCTS || [];
-  const $ = (id) => document.getElementById(id);
-  let cart = [];
-  let category = "All";
-  const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(n || 0);
-  const getProduct = id => products.find(p => p.id === id);
-  const cartTotal = () => cart.reduce((sum,row) => sum + ((Number(getProduct(row.id)?.price) || 0) * row.qty),0);
-  const count = () => cart.reduce((sum,row) => sum + row.qty,0);
-  const waReady = () => /^\d{10,15}$/.test((cfg.whatsappNumber || "").replace(/\D/g,"")) && !(cfg.whatsappNumber || "").includes("X");
-  const waLink = message => `https://wa.me/${(cfg.whatsappNumber || "").replace(/\D/g,"")}?text=${encodeURIComponent(message)}`;
-  const activeProducts = products.filter(p => p.active);
-
-  function renderProducts(){
-    const q = ($("searchInput").value || "").toLowerCase();
-    const shown = activeProducts.filter(p => (category === "All" || p.category === category) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q));
-    $("productGrid").innerHTML = shown.length ? shown.map(p => `
-      <article class="product-card">
-        <div class="product-icon">${p.icon || "✦"}</div>
-        <div class="product-category">${escapeHtml(p.category)}</div>
-        <h3>${escapeHtml(p.name)}</h3><p class="product-desc">${escapeHtml(p.description || "")}</p>
-        <div class="product-bottom"><div>${p.price === null || p.price === undefined ? '<span class="ask-price">Ask for price</span>' : `<span class="price">${money(p.price)}</span>`}</div>
-        <button class="add-button" data-add="${escapeHtml(p.id)}">${p.price === null || p.price === undefined ? "Enquire" : "Add to cart"}</button></div>
-      </article>`).join("") : '<div class="no-results">No active products found. Please check back soon.</div>';
-  }
-  function escapeHtml(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function renderCart(){
-    $("cartCount").textContent = count();
-    $("cartTotal").textContent = money(cartTotal());
-    $("cartItems").innerHTML = cart.length ? cart.map(row => {
-      const p = getProduct(row.id); if(!p) return "";
-      return `<div class="cart-row"><div><b>${escapeHtml(p.name)}</b><small>${p.price == null ? "Price to be confirmed" : money(p.price)} each</small></div><div class="qty-controls"><button data-minus="${escapeHtml(p.id)}" aria-label="Decrease quantity">−</button><span>${row.qty}</span><button data-plus="${escapeHtml(p.id)}" aria-label="Increase quantity">+</button><button data-remove="${escapeHtml(p.id)}" aria-label="Remove item">×</button></div></div>`;
-    }).join("") : '<p class="empty-cart">Your cart is empty.</p>';
-    $("checkoutButton").disabled = !cart.length;
-  }
-  function add(id){
-    const p=getProduct(id); if(!p) return;
-    if(p.price == null){enquire(p);return;}
-    const row=cart.find(x=>x.id===id); if(row) row.qty++; else cart.push({id,qty:1});
-    renderCart(); openCart();
-  }
-  function enquire(p){
-    const message=`Hi ${cfg.storeName || "PYTHA FTW"}, I am interested in ${p.name}. Please confirm availability and final price.`;
-    if(waReady()) window.open(waLink(message),"_blank","noopener");
-    else alert("Store WhatsApp number is not configured yet. Please contact the store owner.");
-  }
-  function openCart(){ $("cartDrawer").classList.add("open"); $("overlay").classList.add("show"); $("cartDrawer").setAttribute("aria-hidden","false");}
-  function closeCart(){ $("cartDrawer").classList.remove("open"); $("overlay").classList.remove("show"); $("cartDrawer").setAttribute("aria-hidden","true");}
-  function orderText(data){
-    const lines=cart.map(row=>{const p=getProduct(row.id);return `• ${p.name} × ${row.qty} — ${p.price==null?"price to confirm":money(p.price*row.qty)}`;}).join("\n");
-    return `PYTHA FTW ORDER REQUEST\nName: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email || "Not provided"}\n\nItems:\n${lines}\n\nEstimated total: ${money(cartTotal())}\nNote: ${data.note || "None"}\n\nPlease confirm stock and final payable amount before fulfilment.`;
-  }
-  function formData(){return Object.fromEntries(new FormData($("checkoutForm")).entries());}
-  function openCheckout(){
-    if(!cart.length) return;
-    $("checkoutSummary").textContent = cart.map(row=>{const p=getProduct(row.id);return `${p.name} × ${row.qty} — ${p.price==null?"Price to confirm":money(p.price*row.qty)}`;}).join("\n")+`\n\nEstimated total: ${money(cartTotal())}`;
-    $("checkoutDialog").showModal();
-  }
-  $("productGrid").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b)add(b.dataset.add);});
-  $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts();});
-  $("searchInput").addEventListener("input",renderProducts);
-  $("cartItems").addEventListener("click",e=>{
-    const id=e.target.dataset.plus||e.target.dataset.minus||e.target.dataset.remove;if(!id)return;
-    const row=cart.find(x=>x.id===id);if(!row)return;
-    if(e.target.dataset.plus)row.qty++;else if(e.target.dataset.minus){row.qty--;if(row.qty<=0)cart=cart.filter(x=>x.id!==id);}else cart=cart.filter(x=>x.id!==id);
-    renderCart();
-  });
-  $("openCart").addEventListener("click",openCart);$("closeCart").addEventListener("click",closeCart);$("overlay").addEventListener("click",closeCart);
-  $("checkoutButton").addEventListener("click",()=>{closeCart();openCheckout();});
-  $("closeCheckout").addEventListener("click",()=>$("checkoutDialog").close());
-  $("checkoutForm").addEventListener("submit",e=>e.preventDefault());
-  $("whatsappOrder").addEventListener("click",()=>{
-    const form=$("checkoutForm");if(!form.reportValidity())return;
-    if(!waReady()){alert("Please configure the store WhatsApp number in config.js before accepting orders.");return;}
-    window.open(waLink(orderText(formData())),"_blank","noopener");
-  });
-  $("upiPay").addEventListener("click",()=>{
-    const form=$("checkoutForm");if(!form.reportValidity())return;
-    if(!cfg.upiId || !/^[\w.-]+@[\w.-]+$/.test(cfg.upiId)){alert("UPI payment is not configured. Please use WhatsApp ordering or contact the store.");return;}
-    if(cart.some(row=>getProduct(row.id)?.price==null)){alert("Some items need a confirmed price. Please place the order on WhatsApp first.");return;}
-    const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.upiPayeeName || cfg.storeName || "PYTHA FTW",am:cartTotal().toFixed(2),cu:"INR",tn:`PYTHA FTW order - ${formData().name}`});
-    window.location.href=`upi://pay?${params.toString()}`;
-    alert("Your UPI app should open. Complete payment only after PYTHA FTW confirms the order and amount. Send the payment reference to the store for manual verification.");
-  });
-  $("supportWhatsApp").addEventListener("click",e=>{if(!waReady()){e.preventDefault();alert("Store WhatsApp number is not configured yet. Update config.js before publishing.");}});
-  if(waReady()) $("supportWhatsApp").href=waLink("Hi PYTHA FTW, I need help with your products and services.");
-  $("year").textContent=new Date().getFullYear();
-  renderProducts();renderCart();
-})();
+const C=window.PYTHA_CONFIG, products=window.PYTHA_PRODUCTS;let cart={},filter="All",signup=false;const $=id=>document.getElementById(id), money=n=>"₹"+Number(n).toLocaleString("en-IN");let db=null;
+try{if(window.supabase&&C.supabaseUrl.startsWith("https://")&&C.supabaseAnonKey.length>20)db=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey)}catch(e){console.warn(e)}
+$("year").textContent=new Date().getFullYear();
+function render(){const q=$("search").value.toLowerCase();let list=products.filter(p=>p.active&&(filter==="All"||p.category===filter)&&(p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)));$("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-art">${p.category==="Google Play"?"▶":p.category==="Memberships"?"✦":"P"}</div><small>${p.category} · ${p.tag||"PYTHA FTW"}</small><h3>${p.name}</h3><div class="price">${money(p.price)} ${p.original?`<small style="text-decoration:line-through">${money(p.original)}</small>`:""}</div><div class="product-actions"><button class="add" data-add="${p.id}">Add to cart</button><button class="wa-add" title="Order on WhatsApp" data-wa="${p.id}">↗</button></div></article>`).join(""):'<div class="empty">No products found in this category.</div>';$("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
+function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0).map(([id,n])=>({p:products.find(x=>x.id===id),n})).filter(x=>x.p);$("cartItems").innerHTML=entries.length?entries.map(({p,n})=>`<div class="cart-row"><div><b>${p.name}</b><div class="muted">${money(p.price)} each</div></div><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button>${n}<button data-qty="${p.id}" data-delta="1">+</button></div></div>`).join(""):'<div class="empty">Your cart is empty.</div>';let total=entries.reduce((s,x)=>s+x.p.price*x.n,0);$("cartTotal").textContent=money(total)}
+function openCart(){$("overlay").classList.add("show");$("cartDrawer").classList.add("open")}function closeAll(){$("overlay").classList.remove("show");$("cartDrawer").classList.remove("open");document.querySelectorAll(".modal").forEach(x=>x.classList.remove("show"))}
+document.addEventListener("click",e=>{let a=e.target.closest("[data-add]");if(a){cart[a.dataset.add]=(cart[a.dataset.add]||0)+1;render();openCart()}let w=e.target.closest("[data-wa]");if(w){cart[w.dataset.wa]=(cart[w.dataset.wa]||0)+1;render();openOrder()}let q=e.target.closest("[data-qty]");if(q){cart[q.dataset.qty]=Math.max(0,(cart[q.dataset.qty]||0)+Number(q.dataset.delta));render()}let f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}if(e.target.matches("[data-close]")||e.target===$("overlay"))closeAll();if(e.target.matches("[data-jump-filter]")){filter=e.target.dataset.jumpFilter;render()}});
+$("filters").addEventListener("click",()=>{});$("search").addEventListener("input",render);$("cartOpen").onclick=openCart;$("overlay").onclick=closeAll;$("accountBtn").onclick=()=>$("accountModal").classList.add("show");$("heroAccount").onclick=()=>$("accountModal").classList.add("show");$("authSwitch").onclick=()=>{signup=!signup;$("authTitle").textContent=signup?"Create your account":"Welcome back";$("nameField").classList.toggle("hidden",!signup);$("authSubmit").textContent=signup?"Create account":"Log in";$("authSwitch").textContent=signup?"Already registered? Log in":"New here? Create an account";$("authMessage").textContent=""};
+$("authSubmit").onclick=async()=>{if(!db){$("authMessage").textContent="Account service is not configured yet. Complete the Supabase setup in README first.";return}let phone=$("authPhone").value.replace(/\D/g,""),pass=$("authPassword").value;if(phone.length!==10||pass.length<8){$("authMessage").textContent="Enter a 10-digit mobile number and a password of at least 8 characters.";return}let email=phone+"@phone.pythaftw.invalid";let result=signup?await db.auth.signUp({email,password:pass,options:{data:{phone,name:$("authName").value}}}):await db.auth.signInWithPassword({email,password:pass});$("authMessage").textContent=result.error?result.error.message:(signup?"Account created. You can now log in.":"You are logged in.")};
+function openOrder(){if(!Object.values(cart).some(n=>n>0)){openCart();return}closeAll();$("orderModal").classList.add("show");let u=db?null:null}
+$("whatsappOrder").onclick=openOrder;
+$("sendOrder").onclick=async()=>{let name=$("orderName").value.trim(),phone=$("orderPhone").value.replace(/\D/g,"");if(!name||phone.length!==10){alert("Enter your name and a valid 10-digit mobile number.");return}let lines=Object.entries(cart).filter(([id,n])=>n>0).map(([id,n])=>{let p=products.find(x=>x.id===id);return `${p.name} x ${n} — ${money(p.price*n)}`});let total=Object.entries(cart).reduce((s,[id,n])=>s+products.find(p=>p.id===id).price*n,0);let msg=`Hello PYTHA FTW! I want to place an order.%0AName: ${encodeURIComponent(name)}%0AMobile: ${encodeURIComponent(phone)}%0A%0A${encodeURIComponent(lines.join("\n"))}%0A%0AEstimated total: ${encodeURIComponent(money(total))}%0APlease confirm availability and final amount.`;if(db){let user=await db.auth.getUser();if(user.data.user){let items=Object.entries(cart).filter(([id,n])=>n>0).map(([id,n])=>({product_id:id,name:products.find(p=>p.id===id).name,quantity:n,unit_price:products.find(p=>p.id===id).price}));let {error}=await db.from("orders").insert({user_id:user.data.user.id,customer_name:name,customer_phone:phone,items,total_amount:total,status:"whatsapp_pending",payment_status:"pending"});if(error)console.warn("Order save failed",error)}}window.open(`https://wa.me/${C.whatsapp}?text=${msg}`,"_blank");closeAll()};
+render();

@@ -1,51 +1,43 @@
-PYTHA FTW WEBSITE — START HERE
+PYTHA FTW REDESIGN — STARTER PACKAGE
 
-WHAT IS INCLUDED
-- index.html: storefront homepage
-- styles.css: responsive styling
-- app.js: search, category filters, cart and checkout logic
-- config.js: your WhatsApp and UPI settings
-- products.js: editable product catalogue
-- policies.html: starter policy page
+WHAT THIS PACKAGE DOES
+- Replaces the basic catalogue with a responsive, MODX-inspired digital storefront.
+- Includes your 22 listed membership and Google Play products as separate cards.
+- Includes category filters, search, cart, customer login UI and WhatsApp order request.
+- WhatsApp message contains customer details, products, quantities and estimated total.
+- Includes a Supabase SQL starter schema for customer orders.
 
-IMPORTANT: THIS IS A FRONT-END STORE TEMPLATE
-It does not include a secure admin dashboard, database, inventory sync, payment gateway, automatic payment verification, or automatic code delivery. Orders are requests until you manually confirm stock, price and payment.
+IMPORTANT LIMITATIONS — READ BEFORE PUBLISHING
+This is a frontend + backend starter, not a fully connected production store.
+1. The WhatsApp ordering flow is implemented. It opens WhatsApp with the cart details.
+2. Supabase URL and anon key are placeholders in config.js. Accounts/order storage will not work until configured.
+3. The current account UI maps the mobile number to a synthetic email for Supabase password auth. It does NOT verify phone ownership. Do not use the same password elsewhere.
+4. Do not expose a Supabase service-role key in browser files.
+5. QR payment and final invoice-after-payment are NOT enabled in this starter. They must be added with a secure server-side/admin payment-verification step. A QR code alone never proves payment.
+6. There is no admin dashboard yet. Payment status must not be customer-editable.
+7. Business email is blank because none was provided. Add it later in config.js and index.html.
+8. Confirm all prices and legal permission to resell each code/membership before enabling sales. Membership claims may require customer account details, but never request or store passwords/OTPs.
 
-BEFORE PUBLISHING
-1. Open config.js.
-2. Replace 91XXXXXXXXXX with your WhatsApp number in international format, digits only. Example: 919876543210.
-3. Add your UPI ID only if you want to offer UPI app handoff. Do not publish someone else's UPI ID.
-4. Open products.js.
-5. Replace the sample products with real products you are authorised to resell.
-6. Set active:true only for products you can actually supply.
-7. Enter the correct customer selling price in INR. Set price:null for quote/enquiry-only services.
-8. Update policies.html with your actual refund, cancellation, delivery and contact policies.
-9. Test the website on a phone and desktop before sharing it.
+PRODUCTS
+Products and prices were transcribed from your posters:
+- 6 weekly membership bundles
+- 10 Google Play code denominations
+- 6 monthly membership bundles
+Please verify every item, especially the weekly 20-pack shown as ₹2,945.
 
-HOW TO EDIT PRODUCTS
-Each item in products.js has:
-- id: unique short identifier
-- name: displayed product name
-- category: Gift Cards, Gaming, Digital Deals, or Creator Services
-- description: short description
-- icon: emoji shown on the product card
-- price: selling price in INR, or null for ask-for-price
-- active: true to display, false to hide
+DEPLOY TO GITHUB PAGES
+1. Download and unzip the package.
+2. Open your GitHub repository Pytha-ftw-store.
+3. Upload/replace the files in the repository root (index.html, styles.css, config.js, products.js, app.js, policies.html, supabase-schema.sql, README.txt).
+4. Commit changes to main.
+5. Open Settings > Pages and keep Deploy from a branch, main, /(root).
+6. Wait for deployment, then refresh https://pytha-ftw.github.io/Pytha-ftw-store/
 
-FREE HOSTING OPTION: GITHUB PAGES
-1. Create/sign in to a GitHub account.
-2. Create a new public repository named pytha-ftw-store.
-3. Upload all files from this folder to the repository root (not the ZIP itself).
-4. Open repository Settings > Pages.
-5. Under Build and deployment, choose Deploy from a branch.
-6. Select branch main and folder /(root), then Save.
-7. Wait for GitHub Pages to publish. Your site URL will look like:
-   https://YOUR-GITHUB-USERNAME.github.io/pytha-ftw-store/
+NEXT REQUIRED BACKEND WORK
+1. Create a Supabase project.
+2. Run supabase-schema.sql in SQL Editor.
+3. Configure authentication and review phone/password alias approach.
+4. Put only the Project URL and anon/public key into config.js.
+5. Build secure admin-only payment verification, UPI QR creation and PDF invoice issuance before accepting online payments.
 
-You can also use Netlify Drop by uploading the unzipped folder at https://app.netlify.com/drop. Free plan terms and availability may change.
-
-PAYMENT LIMITATIONS
-The UPI button opens a UPI app using your configured UPI ID and the cart amount. It does not confirm payment, create a payment order, or notify the website that payment succeeded. Verify every payment in your own UPI/bank app before fulfilment. For a proper online checkout with automatic payment status, integrate a payment provider such as Razorpay using its official hosted checkout and a secure server/backend. Never put secret API keys in these static website files.
-
-BUSINESS / COMPLIANCE
-Only list gift cards, vouchers, gaming top-ups or software products when the issuer/supplier terms permit your resale and you can provide valid proof of sourcing. Follow applicable tax, consumer-protection and data-privacy requirements. Do not collect sensitive payment credentials or OTPs on this website.
+Never ask customers for OTPs or account passwords. Never mark an order paid based only on a screenshot or QR scan; verify the actual credit in your account.

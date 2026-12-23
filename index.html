@@ -1,95 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PYTHA FTW — digital gift cards, gaming top-ups and creator services.">
-  <meta name="theme-color" content="#0b0c10">
-  <title>PYTHA FTW | Digital Products & Creator Services</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426"><title>PYTHA FTW — Digital Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="announcement">Digital products • Gaming top-ups • Creator services</div>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="PYTHA FTW home"><span class="brand-mark">P</span><span>PYTHA <b>FTW</b></span></a>
-    <nav class="desktop-nav">
-      <a href="#shop">Shop</a><a href="#services">Creator services</a><a href="#how">How it works</a><a href="#support">Support</a>
-    </nav>
-    <button class="cart-button" id="openCart" aria-label="Open shopping cart">Cart <span id="cartCount">0</span></button>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="dot"></span> THE DIGITAL STORE BY PYTHA FTW</div>
-        <h1>Digital products.<br><span>Better deals.</span></h1>
-        <p>Explore gift cards, gaming top-ups and creator services in one place. Choose your products, review your cart and place an order online or through WhatsApp.</p>
-        <div class="hero-actions"><a class="btn primary" href="#shop">Explore products <span>↗</span></a><a class="btn secondary" href="#how">How ordering works</a></div>
-        <div class="hero-note"><span>✓</span> Orders are confirmed manually before fulfilment.</div>
-      </div>
-      <div class="hero-art" aria-label="PYTHA FTW digital store graphic">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-card"><div class="mini-brand">PYTHA <b>FTW</b></div><div class="hero-symbol">P<span>+</span></div><div class="hero-card-bottom"><span>DIGITAL STORE</span><span>EST. 2026</span></div></div>
-        <div class="float-tag tag-one">GIFT CARDS</div><div class="float-tag tag-two">GAME TOP-UPS</div><div class="float-tag tag-three">CREATOR TOOLS</div>
-      </div>
-    </section>
-
-    <section class="trust-strip">
-      <div><b>01</b><span>Browse products</span></div><div><b>02</b><span>Add to cart</span></div><div><b>03</b><span>Choose checkout</span></div><div><b>04</b><span>Manual confirmation</span></div>
-    </section>
-
-    <section class="section" id="shop">
-      <div class="section-heading"><div><div class="eyebrow">THE STORE</div><h2>Find what you need.</h2><p>Product availability and final prices are confirmed before payment.</p></div>
-        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search products..." aria-label="Search products"></label>
-      </div>
-      <div class="filters" id="filters">
-        <button class="filter active" data-category="All">All products</button>
-        <button class="filter" data-category="Gift Cards">Gift cards</button>
-        <button class="filter" data-category="Gaming">Gaming</button>
-        <button class="filter" data-category="Digital Deals">Digital deals</button>
-        <button class="filter" data-category="Creator Services">Creator services</button>
-      </div>
-      <div class="product-grid" id="productGrid"></div>
-      <p class="catalog-note">Demo catalogue: replace sample items and prices in <code>products.js</code> before publishing. Do not list products unless you have a legitimate supply source and permission to resell them.</p>
-    </section>
-
-    <section class="services-banner" id="services">
-      <div><div class="eyebrow">FOR CREATORS</div><h2>Make your channel<br><span>stand out.</span></h2><p>Thumbnails, banners and creator support for gaming channels and digital creators.</p><a class="btn secondary" href="#support">Ask about creator services</a></div>
-      <div class="service-pills"><div class="service-pill"><span>▧</span><b>YouTube thumbnails</b><small>Custom designs for videos and live streams</small></div><div class="service-pill"><span>✦</span><b>Channel graphics</b><small>Banners, logos and stream visuals</small></div><div class="service-pill"><span>↗</span><b>Creator support</b><small>Practical help for your channel workflow</small></div></div>
-    </section>
-
-    <section class="section how-section" id="how">
-      <div class="eyebrow">SIMPLE ORDERING</div><h2>How it works.</h2>
-      <div class="steps"><article><span>01</span><h3>Choose products</h3><p>Browse the catalogue and add available items to your cart.</p></article><article><span>02</span><h3>Choose checkout</h3><p>Send your order through WhatsApp or use the configured UPI payment option.</p></article><article><span>03</span><h3>We confirm</h3><p>PYTHA FTW checks availability, confirms the final amount and fulfils the order.</p></article></div>
-    </section>
-
-    <section class="support-section" id="support"><div><div class="eyebrow">NEED HELP?</div><h2>Talk to our team.</h2><p>Questions about stock, pricing or creator services? Contact us before making payment.</p></div><a class="btn primary" id="supportWhatsApp" href="#" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></section>
-  </main>
-
-  <footer><a class="brand" href="#"><span class="brand-mark">P</span><span>PYTHA <b>FTW</b></span></a><p>Digital products and creator services.</p><div class="footer-links"><a href="#shop">Shop</a><a href="#how">How it works</a><a href="#support">Contact</a><a href="policies.html">Policies</a></div><small>© <span id="year"></span> PYTHA FTW. All rights reserved. Brand names and trademarks belong to their respective owners.</small></footer>
-
-  <div class="overlay" id="overlay"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
-    <div class="drawer-head"><div><div class="eyebrow">YOUR SELECTION</div><h2>Your cart</h2></div><button class="icon-button" id="closeCart" aria-label="Close cart">×</button></div>
-    <div class="cart-items" id="cartItems"><p class="empty-cart">Your cart is empty.</p></div>
-    <div class="cart-footer"><div class="cart-total"><span>Estimated total</span><b id="cartTotal">₹0</b></div><small>Final price and availability are confirmed by PYTHA FTW before payment.</small><button class="btn primary full" id="checkoutButton">Continue to checkout</button></div>
-  </aside>
-
-  <dialog id="checkoutDialog" class="checkout-dialog">
-    <form id="checkoutForm">
-      <div class="drawer-head"><div><div class="eyebrow">ORDER DETAILS</div><h2>Checkout</h2></div><button type="button" class="icon-button" id="closeCheckout" aria-label="Close checkout">×</button></div>
-      <label>Your name<input name="name" required maxlength="80" placeholder="Enter your name"></label>
-      <label>Mobile number<input name="phone" required inputmode="tel" pattern="[0-9 +()-]{8,18}" placeholder="10-digit mobile number"></label>
-      <label>Email (optional)<input name="email" type="email" placeholder="you@example.com"></label>
-      <label>Order note (optional)<textarea name="note" rows="2" placeholder="Any details about your order"></textarea></label>
-      <div class="checkout-summary" id="checkoutSummary"></div>
-      <div class="checkout-actions"><button type="button" class="btn secondary full" id="whatsappOrder">Place order on WhatsApp</button><button type="button" class="btn primary full" id="upiPay">Pay using UPI</button></div>
-      <p class="fine-print">UPI payment is available only after the store owner configures a valid UPI ID. Payment is not automatically verified. Wait for order confirmation before expecting delivery.</p>
-    </form>
-  </dialog>
-  <script src="config.js"></script><script src="products.js"></script><script src="app.js"></script>
-</body>
-</html>
+<div class="topline">DIGITAL DEALS • GAMING • CREATOR SERVICES <span>Support: 9288485806</span></div>
+<header class="header wrap">
+  <a class="brand" href="#"><span class="brandmark">P</span><span>PYTHA <b>FTW</b><small>YOUR DIGITAL STORE</small></span></a>
+  <div class="search"><input id="search" placeholder="Search products, memberships..." aria-label="Search products"><span>⌕</span></div>
+  <nav><button class="textbtn" id="accountBtn">Account</button><button class="cartbtn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav>
+</header>
+<div class="navline"><div class="wrap navinner"><a href="#catalogue">All products</a><a href="#catalogue" data-filter="Gift Cards">Gift cards</a><a href="#catalogue" data-filter="Gaming">Gaming</a><a href="#catalogue" data-filter="Memberships">Memberships</a><a href="#creators">Creator services</a><a href="#help">Support</a></div></div>
+<main>
+<section class="hero wrap">
+ <div class="hero-copy"><div class="eyebrow">DIGITAL PRODUCTS. PERSONAL SUPPORT.</div><h1>Deals that keep<br><em>your game on.</em></h1><p>Shop digital codes, gaming memberships and creator services from PYTHA FTW.</p><div class="hero-actions"><a class="primary" href="#catalogue">Explore products</a><button class="secondary" id="heroAccount">Create account</button></div><div class="trust"><span>✓ WhatsApp order confirmation</span><span>✓ UPI payment</span><span>✓ Digital delivery</span></div></div>
+ <div class="hero-art"><div class="art-glow"></div><div class="deal-card"><small>PYTHA FTW EXCLUSIVE</small><strong>LEVEL UP<br>FOR LESS.</strong><span>Gift cards • Gaming • Memberships</span><div class="art-pills"><i>GIFT CARDS</i><i>GAME CODES</i></div></div><div class="float-tag">FAST SUPPORT ↗</div></div>
+</section>
+<section class="benefits"><div class="wrap benefit-grid"><div><b>01</b><span><strong>Choose your deal</strong><small>Clear product-wise pricing</small></span></div><div><b>02</b><span><strong>Confirm on WhatsApp</strong><small>We check stock and final price</small></span></div><div><b>03</b><span><strong>Pay & get your order</strong><small>UPI and verified fulfilment</small></span></div></div></section>
+<section class="section wrap" id="catalogue"><div class="section-head"><div><div class="eyebrow">THE STORE</div><h2>Shop by category</h2></div><span class="muted">Prices in INR · Availability confirmed on WhatsApp</span></div>
+ <div class="filters" id="filters"><button class="filter active" data-filter="All">All products</button><button class="filter" data-filter="Gift Cards">Gift cards</button><button class="filter" data-filter="Google Play">Google Play</button><button class="filter" data-filter="Gaming">Gaming</button><button class="filter" data-filter="Memberships">Memberships</button><button class="filter" data-filter="Creator Services">Creator services</button></div>
+ <div class="product-grid" id="products"></div>
+</section>
+<section class="creator wrap" id="creators"><div><div class="eyebrow">FOR CREATORS</div><h2>Make your channel<br><em>stand out.</em></h2><p>Thumbnails, banners and practical creator support for gaming channels and digital creators.</p><a href="#catalogue" class="secondary linkbtn" data-jump-filter="Creator Services">Explore creator services</a></div><div class="creator-stat"><b>CREATOR</b><strong>SUPPORT</strong><span>Design • Guidance • Channel assets</span></div></section>
+<section class="section wrap" id="help"><div class="support"><div><div class="eyebrow">NEED HELP?</div><h2>Talk to our team.</h2><p>Ask about stock, pricing, delivery or creator services before paying.</p></div><a class="primary" href="https://wa.me/919288485806?text=Hello%20PYTHA%20FTW%2C%20I%20need%20help." target="_blank" rel="noopener">Chat on WhatsApp ↗</a></div></section>
+</main>
+<footer><div class="wrap footer"><div class="brand"><span class="brandmark">P</span><span>PYTHA <b>FTW</b><small>YOUR DIGITAL STORE</small></span></div><div><b>Customer care</b><a href="https://wa.me/919288485806">WhatsApp: 9288485806</a><a href="mailto:">Business email: to be added</a></div><div><b>Information</b><a href="policies.html">Policies & terms</a><span>UPI payments are manually verified.</span></div></div><div class="copyright">© <span id="year"></span> PYTHA FTW. All rights reserved.</div></footer>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer"><div class="drawer-head"><h3>Your cart</h3><button class="close" data-close>×</button></div><div id="cartItems" class="cart-items"></div><div class="cart-bottom"><div class="total"><span>Estimated total</span><b id="cartTotal">₹0</b></div><small>Final stock and price will be confirmed with you on WhatsApp.</small><button class="primary full" id="whatsappOrder">Continue on WhatsApp</button></div></aside>
+<div class="modal" id="accountModal"><div class="modal-card"><button class="close" data-close>×</button><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 id="authTitle">Welcome back</h2><p class="muted">Use your mobile number and password. No OTP is used.</p><div id="authMessage" class="message"></div><label>Mobile number<input id="authPhone" inputmode="numeric" placeholder="10-digit mobile number"></label><label>Password<input id="authPassword" type="password" placeholder="At least 8 characters"></label><label id="nameField" class="hidden">Your name<input id="authName" placeholder="Full name"></label><button class="primary full" id="authSubmit">Log in</button><button class="switch" id="authSwitch">New here? Create an account</button><p class="tiny">Without OTP, the phone number is not verified as belonging to you. Use a unique password.</p></div></div>
+<div class="modal" id="orderModal"><div class="modal-card"><button class="close" data-close>×</button><div class="eyebrow">ORDER REQUEST</div><h2>Confirm on WhatsApp</h2><p class="muted">Your cart will be sent to PYTHA FTW. We will confirm availability and final amount before payment.</p><label>Your name<input id="orderName" placeholder="Name"></label><label>Mobile number<input id="orderPhone" inputmode="numeric" placeholder="10-digit mobile number"></label><button class="primary full" id="sendOrder">Open WhatsApp order</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="products.js"></script><script src="app.js"></script>
+</body></html>
