@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id), money = n => "₹" + Number(n).toLo
 let db = null;
 
 try {
-  if (window.supabase && C.supabaseUrl && C.supabaseUrl.startsWith("https://") && C.supabaseAnonKey && C.supabaseAnonKey.length > 20) {
+  if (window.supabase && C.supabaseUrl && C.supabaseUrl.indexOf("https:") === 0 && C.supabaseAnonKey && C.supabaseAnonKey.length > 20) {
     db = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
   }
 } catch (e) {
@@ -80,28 +80,25 @@ function initAccountDashboard() {
   const dash = document.createElement("div");
   dash.id = "profileDashboard";
   dash.style.display = "none";
-  dash.innerHTML = `
-    <h2 style="margin-bottom:4px">My Account</h2>
-    <p class="muted" id="profPhone" style="margin-top:0;margin-bottom:16px"></p>
-
-    <div style="margin-bottom:16px">
-      <label style="display:block;font-weight:600;margin-bottom:6px">Profile Name</label>
-      <div style="display:flex;gap:8px">
-        <input id="profNameInput" type="text" placeholder="Your name" style="flex:1;padding:10px;border:1px solid #d1d5db;border-radius:10px" />
-        <button id="saveNameBtn" type="button" style="padding:10px 14px;border:0;border-radius:10px;background:#6d28d9;color:#fff;font-weight:600;cursor:pointer">Save</button>
-      </div>
-      <div id="profMsg" style="font-size:13px;margin-top:6px;color:#059669"></div>
-    </div>
-
-    <div style="margin-bottom:16px">
-      <h3 style="margin:0 0 8px 0;font-size:16px">Order History</h3>
-      <div id="orderHistoryList" style="max-height:210px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:12px;padding:10px;background:#f9fafb">
-        <div class="muted">Loading orders...</div>
-      </div>
-    </div>
-
-    <button id="logoutBtn" type="button" style="width:100%;padding:12px;border:1px solid #dc2626;border-radius:12px;background:#fef2f2;color:#dc2626;font-weight:600;cursor:pointer">Log out</button>
-  `;
+  dash.innerHTML = [
+    '<h2 style="margin-bottom:4px">My Account</h2>',
+    '<p class="muted" id="profPhone" style="margin-top:0;margin-bottom:16px"></p>',
+    '<div style="margin-bottom:16px">',
+    '<label style="display:block;font-weight:600;margin-bottom:6px">Profile Name</label>',
+    '<div style="display:flex;gap:8px">',
+    '<input id="profNameInput" type="text" placeholder="Your name" style="flex:1;padding:10px;border:1px solid #d1d5db;border-radius:10px" />',
+    '<button id="saveNameBtn" type="button" style="padding:10px 14px;border:0;border-radius:10px;background:#6d28d9;color:#fff;font-weight:600;cursor:pointer">Save</button>',
+    '</div>',
+    '<div id="profMsg" style="font-size:13px;margin-top:6px;color:#059669"></div>',
+    '</div>',
+    '<div style="margin-bottom:16px">',
+    '<h3 style="margin:0 0 8px 0;font-size:16px">Order History</h3>',
+    '<div id="orderHistoryList" style="max-height:210px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:12px;padding:10px;background:#f9fafb">',
+    '<div class="muted">Loading orders...</div>',
+    '</div>',
+    '</div>',
+    '<button id="logoutBtn" type="button" style="width:100%;padding:12px;border:1px solid #dc2626;border-radius:12px;background:#fef2f2;color:#dc2626;font-weight:600;cursor:pointer">Log out</button>'
+  ].join("");
   modalBox.appendChild(dash);
 
   $("saveNameBtn").onclick = async () => {
@@ -176,16 +173,7 @@ async function showProfileView() {
   listEl.innerHTML = orders.map(o => {
     const date = new Date(o.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     const itemsText = Array.isArray(o.items) ? o.items.map(i => `${i.name} × ${i.quantity}`).join(", ") : "Order items";
-    return `
-      <div style="padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px">
-          <span>${money(o.total_amount)}</span>
-          <span style="text-transform:capitalize;color:#6d28d9;font-size:12px">${(o.status || "pending").replace("_", " ")}</span>
-        </div>
-        <div style="font-size:13px;margin:4px 0">${itemsText}</div>
-        <div class="muted" style="font-size:12px">${date}</div>
-      </div>
-    `;
+    return `<div style="padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px"><span>${money(o.total_amount)}</span><span style="text-transform:capitalize;color:#6d28d9;font-size:12px">${(o.status || "pending").replace("_", " ")}</span></div><div style="font-size:13px;margin:4px 0">${itemsText}</div><div class="muted" style="font-size:12px">${date}</div></div>`;
   }).join("");
 }
 
@@ -207,7 +195,7 @@ async function openAccountModal() {
 try {
   initAccountDashboard();
 } catch (err) {
-  console.warn("Account dashboard init skipped:", err);
+  console.warn(err);
 }
 
 if ($("accountBtn")) $("accountBtn").onclick = openAccountModal;
