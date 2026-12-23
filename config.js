@@ -5,6 +5,6 @@ window.PYTHA_CONFIG = {
   businessName: "PYTHA FTW",
   businessEmail: "",
   businessAddress: "Kheria, Kodha, Katihar, 854108, Bihar, India",
-  supabaseUrl: "PASTE_SUPABASE_PROJECT_URL",
-  supabaseAnonKey: "PASTE_SUPABASE_ANON_KEY"
+  supabaseUrl: "https://bueikpxbjieijhcbexqf.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_wGMIz7IUXGFeaQTyTnJwwg_s6PBZGyU"
 };
