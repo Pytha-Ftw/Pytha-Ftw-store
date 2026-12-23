@@ -1,35 +1,47 @@
-const C = window.PYTHA_CONFIG, products = window.PYTHA_PRODUCTS;
+const C = window.PYTHA_CONFIG || {}, products = window.PYTHA_PRODUCTS || [];
 let cart = {}, filter = "All", signup = false, currentUser = null;
 const $ = id => document.getElementById(id), money = n => "₹" + Number(n).toLocaleString("en-IN");
 let db = null;
 
 try {
-  if (window.supabase && C.supabaseUrl.startsWith("https://") && C.supabaseAnonKey.length > 20) {
+  if (window.supabase && C.supabaseUrl && C.supabaseUrl.startsWith("https://") && C.supabaseAnonKey && C.supabaseAnonKey.length > 20) {
     db = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
   }
 } catch (e) {
   console.warn(e);
 }
 
-$("year").textContent = new Date().getFullYear();
+if ($("year")) $("year").textContent = new Date().getFullYear();
 
 function render() {
-  const q = $("search").value.toLowerCase();
+  const q = ($("search")?.value || "").toLowerCase();
   let list = products.filter(p => p.active && (filter === "All" || p.category === filter) && (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
-  $("products").innerHTML = list.length ? list.map(p => `<article class="product"><div class="product-art">${p.category === "Google Play" ? "▶" : p.category === "Memberships" ? "✦" : "P"}</div><small>${p.category} · ${p.tag || "PYTHA FTW"}</small><h3>${p.name}</h3><div class="price">${money(p.price)} ${p.original ? `<small style="text-decoration:line-through">${money(p.original)}</small>` : ""}</div><div class="product-actions"><button class="add" data-add="${p.id}">Add to cart</button><button class="wa-add" title="Order on WhatsApp" data-wa="${p.id}">↗</button></div></article>`).join("") : '<div class="empty">No products found in this category.</div>';
-  $("cartCount").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+  if ($("products")) {
+    $("products").innerHTML = list.length ? list.map(p => `<article class="product"><div class="product-art">${p.category === "Google Play" ? "▶" : p.category === "Memberships" ? "✦" : "P"}</div><small>${p.category} · ${p.tag || "PYTHA FTW"}</small><h3>${p.name}</h3><div class="price">${money(p.price)} ${p.original ? `<small style="text-decoration:line-through">${money(p.original)}</small>` : ""}</div><div class="product-actions"><button class="add" data-add="${p.id}">Add to cart</button><button class="wa-add" title="Order on WhatsApp" data-wa="${p.id}">↗</button></div></article>`).join("") : '<div class="empty">No products found in this category.</div>';
+  }
+  if ($("cartCount")) $("cartCount").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
   renderCart();
 }
 
 function renderCart() {
   let entries = Object.entries(cart).filter(([id, n]) => n > 0).map(([id, n]) => ({ p: products.find(x => x.id === id), n })).filter(x => x.p);
-  $("cartItems").innerHTML = entries.length ? entries.map(({ p, n }) => `<div class="cart-row"><div><b>${p.name}</b><div class="muted">${money(p.price)} each</div></div><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button>${n}<button data-qty="${p.id}" data-delta="1">+</button></div></div>`).join("") : '<div class="empty">Your cart is empty.</div>';
+  if ($("cartItems")) {
+    $("cartItems").innerHTML = entries.length ? entries.map(({ p, n }) => `<div class="cart-row"><div><b>${p.name}</b><div class="muted">${money(p.price)} each</div></div><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button>${n}<button data-qty="${p.id}" data-delta="1">+</button></div></div>`).join("") : '<div class="empty">Your cart is empty.</div>';
+  }
   let total = entries.reduce((s, x) => s + x.p.price * x.n, 0);
-  $("cartTotal").textContent = money(total);
+  if ($("cartTotal")) $("cartTotal").textContent = money(total);
 }
 
-function openCart() { $("overlay").classList.add("show"); $("cartDrawer").classList.add("open"); }
-function closeAll() { $("overlay").classList.remove("show"); $("cartDrawer").classList.remove("open"); document.querySelectorAll(".modal").forEach(x => x.classList.remove("show")); }
+function openCart() {
+  if ($("overlay")) $("overlay").classList.add("show");
+  if ($("cartDrawer")) $("cartDrawer").classList.add("open");
+}
+
+function closeAll() {
+  if ($("overlay")) $("overlay").classList.remove("show");
+  if ($("cartDrawer")) $("cartDrawer").classList.remove("open");
+  document.querySelectorAll(".modal").forEach(x => x.classList.remove("show"));
+}
 
 document.addEventListener("click", e => {
   let a = e.target.closest("[data-add]");
@@ -39,27 +51,36 @@ document.addEventListener("click", e => {
   let q = e.target.closest("[data-qty]");
   if (q) { cart[q.dataset.qty] = Math.max(0, (cart[q.dataset.qty] || 0) + Number(q.dataset.delta)); render(); }
   let f = e.target.closest("[data-filter]");
-  if (f) { filter = f.dataset.filter; document.querySelectorAll(".filter").forEach(x => x.classList.toggle("active", x.dataset.filter === filter)); render(); }
+  if (f) {
+    filter = f.dataset.filter;
+    document.querySelectorAll(".filter").forEach(x => x.classList.toggle("active", x.dataset.filter === filter));
+    render();
+  }
   if (e.target.matches("[data-close]") || e.target === $("overlay")) closeAll();
   if (e.target.matches("[data-jump-filter]")) { filter = e.target.dataset.jumpFilter; render(); }
 });
 
-$("filters").addEventListener("click", () => {});
-$("search").addEventListener("input", render);
-$("cartOpen").onclick = openCart;
-$("overlay").onclick = closeAll;
+if ($("search")) $("search").addEventListener("input", render);
+if ($("cartOpen")) $("cartOpen").onclick = openCart;
+if ($("overlay")) $("overlay").onclick = closeAll;
 
-// --- ACCOUNT, PROFILE & ORDER HISTORY LOGIC ---
+// --- SAFE ACCOUNT, PROFILE & ORDER HISTORY LOGIC ---
 const authFormNodes = [];
+
 function initAccountDashboard() {
-  const modalBox = $("accountModal").querySelector(".modal-box") || $("accountModal").firstElementChild;
+  const modal = $("accountModal");
+  if (!modal) return;
+  const modalBox = modal.querySelector(".modal-box") || modal.querySelector(".modal-card") || modal.firstElementChild || modal;
+
   Array.from(modalBox.children).forEach(el => {
-    if (!el.matches("[data-close]") && el.tagName !== "SMALL") authFormNodes.push(el);
+    if (!el.matches("[data-close]") && el.tagName !== "SMALL" && el.id !== "profileDashboard") {
+      authFormNodes.push(el);
+    }
   });
 
   const dash = document.createElement("div");
   dash.id = "profileDashboard";
-  dash.className = "hidden";
+  dash.style.display = "none";
   dash.innerHTML = `
     <h2 style="margin-bottom:4px">My Account</h2>
     <p class="muted" id="profPhone" style="margin-top:0;margin-bottom:16px"></p>
@@ -112,30 +133,29 @@ function initAccountDashboard() {
 function updateHeaderLabel() {
   const name = currentUser?.user_metadata?.name?.trim();
   const phone = currentUser?.user_metadata?.phone || currentUser?.email?.split("@")[0];
-  $("accountBtn").textContent = currentUser ? (name || phone || "Account") : "Account";
-  if ($("heroAccount")) {
-    $("heroAccount").textContent = currentUser ? "My account" : "Create account";
-  }
+  if ($("accountBtn")) $("accountBtn").textContent = currentUser ? (name || phone || "Account") : "Account";
+  if ($("heroAccount")) $("heroAccount").textContent = currentUser ? "My account" : "Create account";
 }
 
 function showAuthView() {
-  authFormNodes.forEach(el => el.classList.remove("hidden"));
-  $("nameField").classList.toggle("hidden", !signup);
-  $("profileDashboard").classList.add("hidden");
-  $("authMessage").textContent = "";
+  authFormNodes.forEach(el => { el.style.display = ""; });
+  if ($("nameField")) $("nameField").classList.toggle("hidden", !signup);
+  if ($("profileDashboard")) $("profileDashboard").style.display = "none";
+  if ($("authMessage")) $("authMessage").textContent = "";
 }
 
 async function showProfileView() {
-  authFormNodes.forEach(el => el.classList.add("hidden"));
-  $("profileDashboard").classList.remove("hidden");
-  $("profMsg").textContent = "";
+  authFormNodes.forEach(el => { el.style.display = "none"; });
+  if ($("profileDashboard")) $("profileDashboard").style.display = "block";
+  if ($("profMsg")) $("profMsg").textContent = "";
 
   const meta = currentUser.user_metadata || {};
   const phone = meta.phone || currentUser.email.split("@")[0];
-  $("profPhone").textContent = "Mobile: " + phone;
-  $("profNameInput").value = meta.name || "";
+  if ($("profPhone")) $("profPhone").textContent = "Mobile: " + phone;
+  if ($("profNameInput")) $("profNameInput").value = meta.name || "";
 
   const listEl = $("orderHistoryList");
+  if (!listEl) return;
   listEl.innerHTML = '<div class="muted">Loading orders...</div>';
 
   const { data: orders, error } = await db
@@ -171,8 +191,8 @@ async function showProfileView() {
 }
 
 async function openAccountModal() {
-  $("overlay").classList.add("show");
-  $("accountModal").classList.add("show");
+  if ($("overlay")) $("overlay").classList.add("show");
+  if ($("accountModal")) $("accountModal").classList.add("show");
   if (db) {
     const { data } = await db.auth.getUser();
     currentUser = data?.user || null;
@@ -185,30 +205,17 @@ async function openAccountModal() {
   }
 }
 
-initAccountDashboard();
-$("accountBtn").onclick = openAccountModal;
-$("heroAccount").onclick = openAccountModal;
+try {
+  initAccountDashboard();
+} catch (err) {
+  console.warn("Account dashboard init skipped:", err);
+}
 
-$("authSwitch").onclick = () => {
-  signup = !signup;
-  $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
-  $("nameField").classList.toggle("hidden", !signup);
-  $("authSubmit").textContent = signup ? "Create account" : "Log in";
-  $("authSwitch").textContent = signup ? "Already registered? Log in" : "New here? Create an account";
-  $("authMessage").textContent = "";
-};
+if ($("accountBtn")) $("accountBtn").onclick = openAccountModal;
+if ($("heroAccount")) $("heroAccount").onclick = openAccountModal;
 
-$("authSubmit").onclick = async () => {
-  if (!db) {
-    $("authMessage").textContent = "Account service is not configured yet.";
-    return;
-  }
-  let phone = $("authPhone").value.replace(/\D/g, ""), pass = $("authPassword").value;
-  if (phone.length !== 10 || pass.length < 8) {
-    $("authMessage").textContent = "Enter a 10-digit mobile number and a password of at least 8 characters.";
-    return;
-  }
-  let email = phone + "@phone.pythaftw.invalid";
-  let result = signup
-    ? await db.auth.signUp({ email, password: pass, options: { data: { phone, name: $("authName").value.trim() } } })
-    : await db.auth.signInWithPassword({ email, password: pass });
+if ($("authSwitch")) {
+  $("authSwitch").onclick = () => {
+    signup = !signup;
+    if ($("authTitle")) $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+    if ($("nameField")) $("nameField").classList.toggle("hidden", !signup);
