@@ -2,10 +2,37 @@ const C=window.PYTHA_CONFIG, products=window.PYTHA_PRODUCTS;let cart={},filter="
 try{if(window.supabase&&C.supabaseUrl.startsWith("https://")&&C.supabaseAnonKey.length>20)db=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey)}catch(e){console.warn(e)}
 $("year").textContent=new Date().getFullYear();
 const imageFor=p=>p.category==="Google Play"?"assets/google-play.png":p.category==="Memberships"?(p.tag==="Weekly"?"assets/weekly-membership.jpg":"assets/monthly-membership.jpg"):p.category==="BGMI UC"?"assets/bgmi-uc.png":"assets/google-play.png";
-function render(){const q=$("search").value.trim().toLowerCase();let list=products.filter(p=>p.active&&(filter==="All"||p.category===filter)&&(p.name+" "+p.category+" "+(p.tag||"")).toLowerCase().includes(q));$("resultCount").textContent=q?`${list.length} matching product${list.length===1?"":"s"}`:`Showing ${list.length} products`;$("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-art"><img src="${imageFor(p)}" alt="${p.category} artwork for ${p.name}" loading="lazy"></div><small>${p.category} · ${p.tag||"PYTHA FTW"}</small><h3>${p.name}</h3><div class="price">${money(p.price)} ${p.original?`<small class="old-price">${money(p.original)}</small>`:""}</div><div class="product-actions"><button class="add" data-add="${p.id}">Add to cart</button></div></article>`).join(""):'<div class="empty">No matching products found. Try a denomination like 500, or search weekly/monthly.</div>';$("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
+function normalise(s){return String(s||"").toLowerCase().replace(/[×x]/g," ").replace(/[₹,]/g," ").replace(/\s+/g," ").trim()}
+function render(){
+ const raw=$("search").value.trim(), q=normalise(raw);
+ let list=products.filter(p=>{
+   const hay=normalise([p.name,p.category,p.tag,p.price,p.original].join(" "));
+   return p.active&&(filter==="All"||p.category===filter)&&q.split(" ").filter(Boolean).every(w=>hay.includes(w));
+ });
+ if(q) list.sort((a,b)=>{
+   const an=normalise(a.name),bn=normalise(b.name);
+   const as=an.startsWith(q)?0:an.includes(q)?1:2,bs=bn.startsWith(q)?0:bn.includes(q)?1:2;
+   return as-bs;
+ });
+ $("products").innerHTML=list.length?list.map(p=>{
+   const qty=cart[p.id]||0;
+   return `<article class="product">
+     <div class="product-art"><img src="${imageFor(p)}" alt="${p.name}" loading="lazy"></div>
+     <small>${p.category} · ${p.tag||"PYTHA FTW"}</small>
+     <h3>${p.name}</h3>
+     <div class="price">${money(p.price)} ${p.original?`<small class="old-price">${money(p.original)}</small>`:""}</div>
+     <div class="product-actions">
+       ${qty>0?`<div class="card-qty" aria-label="Quantity selector"><button data-card-qty="${p.id}" data-delta="-1" aria-label="Decrease ${p.name}">−</button><b>${qty}</b><button data-card-qty="${p.id}" data-delta="1" aria-label="Increase ${p.name}">+</button></div>`:`<button class="add" data-add="${p.id}">Add to cart</button>`}
+     </div>
+   </article>`;
+ }).join(""):'<div class="empty">No matching products found. Try a product name, category or denomination.</div>';
+ $("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+ $("resultCount").textContent=raw?(list.length?`${list.length} matching product${list.length===1?"":"s"}`:"No matches"):"";
+ renderCart();
+}
 function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0).map(([id,n])=>({p:products.find(x=>x.id===id),n})).filter(x=>x.p);$("cartItems").innerHTML=entries.length?entries.map(({p,n})=>`<div class="cart-row"><div><b>${p.name}</b><div class="muted">${money(p.price)} each</div></div><div class="qty"><button aria-label="Decrease quantity" data-qty="${p.id}" data-delta="-1">−</button><b>${n}</b><button aria-label="Increase quantity" data-qty="${p.id}" data-delta="1">+</button></div></div>`).join(""):'<div class="empty">Your cart is empty.</div>';let total=entries.reduce((s,x)=>s+x.p.price*x.n,0);$("cartTotal").textContent=money(total)}
 function openCart(){$("overlay").classList.add("show");$("cartDrawer").classList.add("open")}function closeAll(){$("overlay").classList.remove("show");$("cartDrawer").classList.remove("open");document.querySelectorAll(".modal").forEach(x=>x.classList.remove("show"))}function showModal(id){closeAll();$(id).classList.add("show")}
-document.addEventListener("click",e=>{let a=e.target.closest("[data-add]");if(a){cart[a.dataset.add]=(cart[a.dataset.add]||0)+1;render();openCart()}let q=e.target.closest("[data-qty]");if(q){cart[q.dataset.qty]=Math.max(0,(cart[q.dataset.qty]||0)+Number(q.dataset.delta));render()}let f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}if(e.target.matches("[data-close]")||e.target===$("overlay"))closeAll();if(e.target.matches("[data-jump-filter]")){filter=e.target.dataset.jumpFilter;render()}});
+document.addEventListener("click",e=>{let a=e.target.closest("[data-add]");if(a){cart[a.dataset.add]=(cart[a.dataset.add]||0)+1;render()}let cq=e.target.closest("[data-card-qty]");if(cq){cart[cq.dataset.cardQty]=Math.max(0,(cart[cq.dataset.cardQty]||0)+Number(cq.dataset.delta));render()}let q=e.target.closest("[data-qty]");if(q){cart[q.dataset.qty]=Math.max(0,(cart[q.dataset.qty]||0)+Number(q.dataset.delta));render()}let f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}if(e.target.matches("[data-close]")||e.target===$("overlay"))closeAll();if(e.target.matches("[data-jump-filter]")){filter=e.target.dataset.jumpFilter;render()}});
 $("search").addEventListener("input",render);$("clearSearch").addEventListener("click",()=>{$("search").value="";render();$("search").focus()});$("cartOpen").onclick=openCart;$("overlay").onclick=closeAll;$("accountBtn").onclick=()=>{if(db)loadHistory();else showModal("accountModal");if(db)showModal("historyModal")};$("heroAccount").onclick=()=>showModal("accountModal");
 $("authSwitch").onclick=()=>{signup=!signup;$("authTitle").textContent=signup?"Create your account":"Welcome back";$("nameField").classList.toggle("hidden",!signup);$("recoveryField").classList.toggle("hidden",!signup);$("authSubmit").textContent=signup?"Create account":"Log in";$("authSwitch").textContent=signup?"Already registered? Log in":"New here? Create an account";$("forgotBtn").classList.toggle("hidden",signup);$("authMessage").textContent=""};
 $("authSubmit").onclick=async()=>{if(!db){$("authMessage").textContent="Account service is not configured. Complete Supabase setup first.";return}let phone=$("authPhone").value.replace(/\D/g,""),pass=$("authPassword").value;if(phone.length!==10||pass.length<8){$("authMessage").textContent="Enter a 10-digit mobile number and password of at least 8 characters.";return}let email=phone+"@phone.pythaftw.invalid";let result=signup?await db.auth.signUp({email,password:pass,options:{data:{phone,name:$("authName").value,recovery_email:$("recoveryEmail").value}}}):await db.auth.signInWithPassword({email,password:pass});if(result.error){$("authMessage").textContent=result.error.message;return}if(signup&&result.data.user){let {error}=await db.from("customer_profiles").upsert({user_id:result.data.user.id,phone,recovery_email:$("recoveryEmail").value.trim().toLowerCase(),auth_email:email,full_name:$("authName").value.trim()});$("authMessage").textContent=error?"Account created, but profile setup failed: "+error.message:"Account created. Check your recovery email details and log in."}else{$("authMessage").textContent="Logged in successfully.";setTimeout(()=>{loadHistory();showModal("historyModal")},500)}};

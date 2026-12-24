@@ -3,8 +3,8 @@ window.PYTHA_CONFIG = {
   whatsapp: "919288485806",
   upiId: "BHARATPE2C0Z0J9F3S05643@unitype",
   businessName: "PYTHA FTW",
-  businessEmail: "support@pythaftw.in",
+  businessEmail: "",
   businessAddress: "Kheria, Kodha, Katihar, 854108, Bihar, India",
-  supabaseUrl: "bueikpxbjieijhcbexqf",
-  supabaseAnonKey: "sb_publishable_wGMIz7IUXGFeaQTyTnJwwg_s6PBZGyU"
+  supabaseUrl: "PASTE_SUPABASE_PROJECT_URL",
+  supabaseAnonKey: "PASTE_SUPABASE_ANON_KEY"
 };
