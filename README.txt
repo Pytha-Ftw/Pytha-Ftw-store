@@ -41,3 +41,4 @@ NEXT REQUIRED BACKEND WORK
 5. Build secure admin-only payment verification, UPI QR creation and PDF invoice issuance before accepting online payments.
 
 Never ask customers for OTPs or account passwords. Never mark an order paid based only on a screenshot or QR scan; verify the actual credit in your account.
+\n\nSEO FILES ADDED\n- sitemap.xml: XML sitemap for the homepage and policies page.\n- llms.txt: plain-language summary of the store for AI systems.\n- robots.txt: allows crawling and points crawlers to the sitemap.\n- og-image.png: 1200x630 social preview image.\n- index.html: Open Graph, Twitter Card, description, canonical and robots meta tags.\n\nIMPORTANT: These files currently use https://pythaftw.in as the canonical domain. If your live website uses a different domain, replace that domain in sitemap.xml, robots.txt, llms.txt and index.html before publishing. Upload all files to the website root.\n
